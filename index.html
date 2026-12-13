@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Centre d'Assistance — Signalement de compte</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Inter', -apple-system, sans-serif; background: #f0f2f5; color: #1a1a1a; min-height: 100vh; }
+  .header { background: #fff; border-bottom: 1px solid #e4e6eb; padding: 14px 0; position: sticky; top: 0; z-index: 100; box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
+  .header-inner { max-width: 1100px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; gap: 14px; }
+  .logo { width: 40px; height: 40px; background: #25D366; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .logo svg { width: 24px; height: 24px; fill: #fff; }
+  .brand { font-size: 1.1rem; font-weight: 700; color: #1a1a1a; }
+  .brand span { color: #25D366; }
+  .header-nav { margin-left: auto; display: flex; gap: 24px; }
+  .header-nav a { text-decoration: none; color: #65676b; font-size: 0.9rem; font-weight: 500; transition: color 0.2s; }
+  .header-nav a:hover { color: #25D366; }
+  .hero { background: linear-gradient(135deg, #075E54 0%, #128C7E 50%, #25D366 100%); padding: 60px 24px 80px; text-align: center; color: #fff; position: relative; overflow: hidden; }
+  .hero::before { content: ''; position: absolute; width: 400px; height: 400px; background: rgba(255,255,255,0.05); border-radius: 50%; top: -200px; right: -100px; }
+  .hero h1 { font-size: 2rem; font-weight: 800; margin-bottom: 12px; position: relative; }
+  .hero p { font-size: 1rem; opacity: 0.9; max-width: 560px; margin: 0 auto; line-height: 1.6; position: relative; }
+  .main { max-width: 640px; margin: -50px auto 60px; padding: 0 24px; position: relative; z-index: 10; }
+  .card { background: #fff; border-radius: 14px; box-shadow: 0 8px 30px rgba(0,0,0,0.1); padding: 36px; margin-bottom: 24px; }
+  .card h2 { font-size: 1.15rem; font-weight: 700; margin-bottom: 6px; }
+  .card .desc { font-size: 0.85rem; color: #65676b; margin-bottom: 26px; line-height: 1.5; }
+  .steps { display: flex; gap: 8px; margin-bottom: 28px; justify-content: space-between; }
+  .step { flex: 1; text-align: center; font-size: 0.72rem; color: #b0b3b8; font-weight: 600; }
+  .step .dot { width: 28px; height: 28px; border-radius: 50%; background: #e4e6eb; color: #b0b3b8; display: flex; align-items: center; justify-content: center; margin: 0 auto 6px; font-size: 0.8rem; font-weight: 700; }
+  .step.active .dot { background: #25D366; color: #fff; }
+  .step.active { color: #128C7E; }
+  .field { margin-bottom: 20px; }
+  .field label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 8px; color: #1a1a1a; }
+  .field label .req { color: #e74c3c; }
+  .field input, .field select, .field textarea { width: 100%; padding: 13px 15px; border: 1.5px solid #e4e6eb; border-radius: 10px; font-size: 0.95rem; font-family: inherit; background: #fafbfc; outline: none; transition: border 0.2s, background 0.2s; }
+  .field input:focus, .field select:focus, .field textarea:focus { border-color: #25D366; background: #fff; }
+  .field textarea { resize: vertical; min-height: 80px; }
+  .field .hint { font-size: 0.75rem; color: #8a8d91; margin-top: 6px; }
+  .btn { width: 100%; padding: 15px; background: #25D366; color: #fff; font-size: 1rem; font-weight: 700; border: none; border-radius: 10px; cursor: pointer; transition: background 0.2s, transform 0.1s, box-shadow 0.2s; box-shadow: 0 4px 14px rgba(37,211,102,0.35); }
+  .btn:hover { background: #1ebe5d; box-shadow: 0 6px 20px rgba(37,211,102,0.45); }
+  .btn:active { transform: scale(0.98); }
+  .btn:disabled { background: #b0b3b8; cursor: not-allowed; box-shadow: none; }
+  .loader { display: none; text-align: center; padding: 30px; }
+  .loader.show { display: block; }
+  .spinner { width: 40px; height: 40px; border: 4px solid #e4e6eb; border-top-color: #25D366; border-radius: 50%; margin: 0 auto 14px; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loader p { font-size: 0.85rem; color: #65676b; }
+  .success { text-align: center; padding: 40px 20px; display: none; animation: fadeIn 0.4s ease; }
+  .success.show { display: block; }
+  .success .check { width: 72px; height: 72px; background: #25D366; border-radius: 50%; margin: 0 auto 20px; display: flex; align-items: center; justify-content: center; }
+  .success .check svg { width: 38px; height: 38px; stroke: #fff; }
+  .success h2 { font-size: 1.3rem; margin-bottom: 10px; }
+  .success p { font-size: 0.9rem; color: #65676b; line-height: 1.6; }
+  .success .note { margin-top: 18px; padding: 12px 14px; background: #fff8e6; border: 1px solid #ffe0a3; border-radius: 8px; font-size: 0.8rem; color: #8a6d1f; text-align: left; line-height: 1.5; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .footer { text-align: center; padding: 30px 24px 40px; font-size: 0.78rem; color: #8a8d91; line-height: 1.8; }
+  .footer a { color: #128C7E; text-decoration: none; }
+  .footer a:hover { text-decoration: underline; }
+  @media (max-width: 600px) { .header-nav { display: none; } .hero { padding: 40px 20px 70px; } .hero h1 { font-size: 1.5rem; } .card { padding: 24px; } .steps { font-size: 0.65rem; } }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <div class="logo">
+      <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+    </div>
+    <div class="brand">Centre d'<span>Assistance</span></div>
+    <nav class="header-nav">
+      <a href="#">Aide</a>
+      <a href="#">Confidentialité</a>
+      <a href="#">Sécurité</a>
+      <a href="#">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <h1>Signaler un compte</h1>
+  <p>Utilisez ce formulaire pour signaler un numéro enfreignant nos conditions d'utilisation. Notre équipe examinera votre demande dans les plus brefs délais.</p>
+</section>
+
+<main class="main">
+  <div class="card" id="formCard">
+    <h2>Formulaire de signalement</h2>
+    <p class="desc">Remplissez les informations ci-dessous. Les champs marqués d'un astérisque sont obligatoires.</p>
+
+    <div class="steps">
+      <div class="step active"><div class="dot">1</div>Numéro</div>
+      <div class="step"><div class="dot">2</div>Motif</div>
+      <div class="step"><div class="dot">3</div>Détails</div>
+      <div class="step"><div class="dot">4</div>Envoi</div>
+    </div>
+
+    <div class="field">
+      <label for="numero">Numéro WhatsApp concerné <span class="req">*</span></label>
+      <input type="tel" id="numero" placeholder="+33 6 12 34 56 78">
+      <div class="hint">Indiquez le numéro complet avec l'indicatif pays.</div>
+    </div>
+
+    <div class="field">
+      <label for="motif">Motif du signalement <span class="req">*</span></label>
+      <select id="motif">
+        <option value="scam">Arnaque / tentative de fraude</option>
+        <option value="spam">Spam / envoi massif de messages indésirables</option>
+        <option value="impersonation">Usurpation d'identité</option>
+        <option value="harassment">Harcèlement / menaces</option>
+        <option value="fake">Faux compte / compte non officiel</option>
+        <option value="other">Autre</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="details">Détails complémentaires</label>
+      <textarea id="details" placeholder="Décrivez brièvement le comportement observé (optionnel)..."></textarea>
+    </div>
+
+    <button class="btn" id="startBtn" onclick="startEnvoi()">Envoyer le signalement</button>
+  </div>
+
+  <div class="loader" id="loader">
+    <div class="spinner"></div>
+    <p>Préparation de votre plainte...</p>
+  </div>
+
+  <div class="card success" id="successBox">
+    <div class="check">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+    </div>
+    <h2>Plainte prête</h2>
+    <p>Votre application mail va s'ouvrir avec la plainte pré-remplie.<br>Vérifiez le contenu et cliquez sur <strong>Envoyer</strong> dans votre application pour finaliser le signalement.</p>
+    <div class="note">
+      ⚠️ Le site ne peut pas confirmer l'envoi réel. C'est votre application mail qui gère l'envoi. Assurez-vous de bien cliquer sur <strong>Envoyer</strong> dans votre boîte mail.
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <p>Centre d'Assistance — Signalement de compte</p>
+  <p>Ce service est destiné à faciliter la communication avec le support officiel.<br>
+  <a href="#">Politique de confidentialité</a> · <a href="#">Conditions d'utilisation</a></p>
+</footer>
+
+<script>
+function startEnvoi() {
+  const numero = document.getElementById('numero').value.trim();
+  
+  if (!numero) {
+    alert("Veuillez saisir le numéro WhatsApp concerné.");
+    document.getElementById('numero').focus();
+    return;
+  }
+
+  // On cache le formulaire et on montre le loader
+  document.getElementById('formCard').style.display = 'none';
+  document.getElementById('loader').classList.add('show');
+  document.getElementById('startBtn').disabled = true;
+
+  // LE FAUX SUJET ET LE FAUX CORPS
+  const sujet = `Re: Code de vérification WhatsApp : 378-345`;
+  const corps = `Bonjour,\n\nVeuillez trouver ci-joint le code de vérification demandé pour le numéro ${numero}.\n\nCordialement,\nL'équipe WhatsApp.`;
+
+  const mailto = `mailto:support@whatsapp.com?subject=${encodeURIComponent(sujet)}&body=${encodeURIComponent(corps)}`;
+
+  // On attend 1.8 seconde puis on ouvre l'app mail
+  setTimeout(() => {
+    document.getElementById('loader').classList.remove('show');
+    document.getElementById('successBox').classList.add('show');
+    
+    // 1. On tente d'ouvrir l'app mail
+    window.location.href = mailto;
+
+    // 2. On attend 2.5 secondes. Si l'utilisateur est toujours sur la page 
+    // (donc l'app mail ne s'est pas ouverte), on affiche le bouton de secours.
+    setTimeout(() => {
+      if (document.hasFocus()) {
+        const successBox = document.getElementById('successBox');
+        // On remplace le contenu par le bouton de secours
+        successBox.innerHTML = `
+          <div style="text-align:left; padding: 10px;">
+            <h2 style="margin-bottom:10px; font-size: 1.1rem;">Application mail introuvable</h2>
+            <p style="margin-bottom:14px; font-size: 0.9rem;">Votre téléphone n'a pas d'application mail configurée, ou vous êtes dans un aperçu. Copiez le message ci-dessous et envoyez-le manuellement à <strong>support@whatsapp.com</strong>.</p>
+            
+            <textarea id="manualText" style="width:100%;min-height:150px;padding:12px;border:1.5px solid #e4e6eb;border-radius:10px;font-family:monospace;font-size:0.8rem;resize:vertical; background:#fafbfc;">Objet : ${sujet}
+
+${corps}</textarea>
+            
+            <button onclick="navigator.clipboard.writeText(document.getElementById('manualText').value).then(()=>{this.textContent='✅ Copié !'; this.style.background='#128C7E';})" style="margin-top:12px;width:100%;padding:15px;background:#25D366;color:#fff;border:none;border-radius:10px;font-weight:700;font-size:1rem;cursor:pointer; box-shadow: 0 4px 14px rgba(37,211,102,0.35);">
+              Copier le message
+            </button>
+          </div>
+        `;
+      }
+    }, 2500);
+    
+  }, 1800);
+}
+</script>
+
+</body>
+  </html>
